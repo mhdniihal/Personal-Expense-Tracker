@@ -1,0 +1,28 @@
+
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database files (avoid uploading personal financial data)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables and secrets
+.env
+secrets.toml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
