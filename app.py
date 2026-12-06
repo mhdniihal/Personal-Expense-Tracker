@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+from database.db import initialize_database, get_transactions
 
 from datetime import datetime
 from config import APP_NAME, APP_ICON, CURRENCY
@@ -15,7 +16,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
+initialize_database()
 # ---------------- CUSTOM CSS ----------------
 
 st.markdown("""
@@ -96,13 +97,13 @@ with st.sidebar:
     st.markdown("### Navigation")
 
     st.page_link("app.py", label="Dashboard", icon="🏠")
-    st.page_link("pages/02_Transactions.py",
+    st.page_link("pages/Transactions.py",
                  label="Transactions", icon="💳")
-    st.page_link("pages/03_Budget_Planner.py",
+    st.page_link("pages/Budget_Planner.py",
                  label="Budget Planner", icon="🎯")
-    st.page_link("pages/04_Analytics.py",
+    st.page_link("pages/Analytics.py",
                  label="Analytics", icon="📊")
-    st.page_link("pages/05_AI_Insights.py",
+    st.page_link("pages/AI_Insights.py",
                  label="AI Insights", icon="✨")
 
     st.divider()
@@ -134,34 +135,42 @@ with col2:
 st.divider()
 
 
-# ---------------- SAMPLE DATA ----------------
 
-transactions = pd.DataFrame([
-    ["Salary", 35000, "Income", "Salary", "2026-12-01"],
-    ["Freelance Project", 8000, "Income", "Freelance", "2026-12-03"],
-    ["Groceries", 2500, "Expense", "Food", "2026-12-02"],
-    ["Electricity Bill", 1200, "Expense", "Bills", "2026-12-04"],
-    ["Shopping", 3000, "Expense", "Shopping", "2026-12-05"],
-    ["Fuel", 1500, "Expense", "Transport", "2026-12-05"],
-    ["Movie", 500, "Expense", "Entertainment", "2026-12-05"],
-], columns=[
-    "Title", "Amount", "Type", "Category", "Date"
-])
+# ---------------- DATABASE DATA ----------------
 
-income = transactions[
-    transactions["Type"] == "Income"
-]["Amount"].sum()
+records = get_transactions()
 
-expenses = transactions[
-    transactions["Type"] == "Expense"
-]["Amount"].sum()
+transactions = pd.DataFrame(records)
+
+if not transactions.empty:
+    transactions = transactions.rename(columns={
+        "title": "Title",
+        "amount": "Amount",
+        "type": "Type",
+        "category": "Category",
+        "transaction_date": "Date",
+        "id": "ID",
+        "notes": "Notes"
+    })
+else:
+    transactions = pd.DataFrame(columns=[
+        "ID", "Title", "Amount", "Type",
+        "Category", "Date", "Notes"
+    ])
+
+income = transactions.loc[
+    transactions["Type"] == "Income", "Amount"
+].sum()
+
+expenses = transactions.loc[
+    transactions["Type"] == "Expense", "Amount"
+].sum()
 
 balance = income - expenses
 
 savings_rate = (
     (balance / income) * 100 if income > 0 else 0
 )
-
 
 # ---------------- METRIC CARDS ----------------
 
@@ -255,24 +264,43 @@ with right:
 
 # ---------------- RECENT TRANSACTIONS ----------------
 
+
+# ---------------- RECENT TRANSACTIONS ----------------
+
 st.markdown("### Recent Transactions")
 
-recent = transactions.copy()
+if not transactions.empty:
 
-recent["Amount"] = recent.apply(
-    lambda row: (
-        f"+ {CURRENCY}{row['Amount']:,.2f}"
-        if row["Type"] == "Income"
-        else f"- {CURRENCY}{row['Amount']:,.2f}"
-    ),
-    axis=1
-)
+    recent = transactions.copy()
 
-st.dataframe(
-    recent.sort_values("Date", ascending=False),
-    use_container_width=True,
-    hide_index=True
-)
+    recent["Amount"] = recent.apply(
+        lambda row: (
+            f"+ ₹{row['Amount']:,.2f}"
+            if row["Type"] == "Income"
+            else f"- ₹{row['Amount']:,.2f}"
+        ),
+        axis=1
+    )
+
+    recent = recent.sort_values(
+        "Date", ascending=False
+    ).head(10)
+
+    st.dataframe(
+        recent[[
+            "Title", "Amount", "Type",
+            "Category", "Date"
+        ]],
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+    st.info(
+        "No transactions found. "
+        "Start by adding your first transaction!"
+    )
+
 
 
 # ---------------- FOOTER ----------------
