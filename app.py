@@ -235,7 +235,7 @@ with left:
         margin=dict(l=10, r=10, t=20, b=10)
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 with right:
@@ -259,7 +259,7 @@ with right:
         margin=dict(l=10, r=10, t=20, b=10)
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
 
 # ---------------- RECENT TRANSACTIONS ----------------
@@ -291,7 +291,7 @@ if not transactions.empty:
             "Title", "Amount", "Type",
             "Category", "Date"
         ]],
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 

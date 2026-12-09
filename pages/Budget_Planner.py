@@ -243,7 +243,7 @@ with st.expander("Set Monthly Budget", expanded=True):
         save_budget = st.form_submit_button(
             "Save Budget",
             type="primary",
-            use_container_width=True
+            width="stretch"
         )
 
         if save_budget:
@@ -380,7 +380,7 @@ if budgets:
 
     st.dataframe(
         comparison,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 

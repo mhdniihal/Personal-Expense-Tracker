@@ -109,7 +109,7 @@ with st.expander("Open transaction form", expanded=True):
         submitted = st.form_submit_button(
             "Save Transaction",
             type="primary",
-            use_container_width=True
+            width="stretch"
         )
 
         if submitted:
@@ -208,7 +208,7 @@ if not df.empty:
 
     st.dataframe(
         display_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -308,7 +308,7 @@ if not df.empty:
         update_button = st.form_submit_button(
             "Update Transaction",
             type="primary",
-            use_container_width=True
+            width="stretch"
         )
 
         if update_button:
