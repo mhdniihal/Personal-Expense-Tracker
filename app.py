@@ -152,6 +152,15 @@ if not transactions.empty:
         "id": "ID",
         "notes": "Notes"
     })
+    transactions["Amount"] = pd.to_numeric(
+        transactions["Amount"],
+        errors="coerce"
+    ).fillna(0)
+
+    transactions["Date"] = pd.to_datetime(
+        transactions["Date"],
+        errors="coerce"
+    )
 else:
     transactions = pd.DataFrame(columns=[
         "ID", "Title", "Amount", "Type",
@@ -246,23 +255,82 @@ with right:
         transactions["Type"] == "Expense"
     ].groupby("Category")["Amount"].sum().reset_index()
 
-    fig2 = px.pie(
-        expense_data,
-        names="Category",
-        values="Amount",
-        hole=0.65,
-        template="plotly_dark"
+    if not expense_data.empty:
+
+        fig2 = px.pie(
+            expense_data,
+            names="Category",
+            values="Amount",
+            hole=0.65,
+            template="plotly_dark"
+        )
+
+        fig2.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            margin=dict(l=10, r=10, t=20, b=10)
+        )
+
+        st.plotly_chart(fig2, width="stretch")
+
+    else:
+
+        st.info("No expense data available yet.")
+
+
+# ---------------- MONTHLY PERFORMANCE ----------------
+
+st.markdown("### 📈 Monthly Performance")
+
+if not transactions.empty:
+
+    monthly_data = transactions.copy()
+
+    monthly_data = monthly_data.dropna(
+        subset=["Date"]
     )
 
-    fig2.update_layout(
+    monthly_data["Month"] = (
+        monthly_data["Date"].dt.to_period("M").astype(str)
+    )
+
+    monthly_summary = (
+        monthly_data.groupby(["Month", "Type"])["Amount"]
+        .sum()
+        .unstack(fill_value=0)
+    )
+
+    for col in ["Income", "Expense"]:
+        if col not in monthly_summary.columns:
+            monthly_summary[col] = 0
+
+    monthly_summary["Savings"] = (
+        monthly_summary["Income"] -
+        monthly_summary["Expense"]
+    )
+
+    fig3 = px.line(
+        monthly_summary.reset_index(),
+        x="Month",
+        y=["Income", "Expense", "Savings"],
+        markers=True,
+        template="plotly_dark",
+        title="Monthly Financial Trends"
+    )
+
+    fig3.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=10, r=10, t=20, b=10)
+        plot_bgcolor="rgba(0,0,0,0)",
+        hovermode="x unified"
     )
 
-    st.plotly_chart(fig2, width="stretch")
+    st.plotly_chart(
+        fig3,
+        use_container_width=True
+    )
 
+else:
 
-# ---------------- RECENT TRANSACTIONS ----------------
+    st.info("Add transactions to view monthly performance.")
 
 
 # ---------------- RECENT TRANSACTIONS ----------------
@@ -309,5 +377,5 @@ st.divider()
 
 st.caption(
     "FinTrack AI | Smart Personal Finance Management"
-    " | Demo data – not actual financial records"
+    " | Intelligent Personal Finance Management"
 )
